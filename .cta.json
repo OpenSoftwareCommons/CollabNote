@@ -1,0 +1,22 @@
+{
+  "projectName": "collabnote",
+  "mode": "file-router",
+  "typescript": true,
+  "packageManager": "yarn",
+  "includeExamples": true,
+  "tailwind": true,
+  "addOnOptions": {},
+  "envVarValues": {},
+  "git": true,
+  "routerOnly": false,
+  "version": 1,
+  "framework": "react-cra",
+  "chosenAddOns": [
+    "biome",
+    "shadcn",
+    "table",
+    "better-auth",
+    "tanstack-query",
+    "resume"
+  ]
+}
