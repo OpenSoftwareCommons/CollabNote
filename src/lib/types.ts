@@ -1,9 +1,14 @@
+export type Plan = 'starter' | 'pro' | 'business' | 'student'
+
 export type User = {
   id: string
   name: string
   email: string
   passwordHash: string
   createdAt: number
+  plan: Plan
+  stripeCustomerId?: string
+  stripeSubscriptionId?: string
 }
 
 export type Note = {

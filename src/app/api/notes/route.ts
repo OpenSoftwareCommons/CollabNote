@@ -16,6 +16,10 @@ export async function POST(req: Request) {
   const workspaces = await listWorkspacesForUser(userId)
   const wsId = workspaces[0]?.id
   if (!wsId) return NextResponse.json({ error: 'No workspace' }, { status: 400 })
-  const note = await createNote(userId, wsId, String(body.title || 'Untitled'))
+  const result = await createNote(userId, wsId, String(body.title || 'Untitled'))
+  if (!result || (result as any).ok === false) {
+    return NextResponse.json({ error: 'Starter plan limit reached (5 notes). Upgrade to create more.' }, { status: 403 })
+  }
+  const note = (result as any).note
   return NextResponse.json({ note })
 }
