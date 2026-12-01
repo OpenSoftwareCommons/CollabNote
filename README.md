@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CollabNote
+
+CollabNote is a collaborative note-taking app built with **Next.js 16**, **React 19**, and **Stripe**. It supports real-time-ish collaboration via presence, public sharing, and subscription plans (Starter, Pro, Business, Student).
+
+## Features
+
+- Authentication with scrypt password hashing and signed session cookies.
+- Workspaces and notes with optimistic concurrency (versioning).
+- Real-time presence per note (30s TTL).
+- Public share links for notes.
+- Subscription billing via Stripe (Checkout + Customer Portal + Webhooks).
+- Plan-based feature gating (SSO, audit logs, note limits).
+
+## Plans
+
+| Plan | Price | Highlights |
+|------|-------|------------|
+| Starter | $0 | 5 notes, 1 workspace, basic sharing |
+| Pro | $12/mo | Unlimited notes/workspaces, real-time collab, priority support |
+| Business | $49/mo | SSO, audit logs, admin controls, dedicated support |
+| Student | $6/mo | Unlimited notes/workspaces, student discount |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 20+
+- (Optional) A Neon Postgres database for production persistence.
+
+### Install
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Copy `.env.example` to `.env.local` and fill in the values:
+
+```bash
+cp .env.example .env.local
+```
+
+Key variables:
+
+- `SESSION_SECRET` — secret for signing session cookies.
+- `NEXT_PUBLIC_APP_URL` — public app URL (e.g. `http://localhost:3000`).
+- `STRIPE_SECRET_KEY` — Stripe secret key.
+- `STRIPE_WEBHOOK_SECRET` — Stripe webhook signing secret.
+- `STRIPE_PRICE_PRO`, `STRIPE_PRICE_BUSINESS`, `STRIPE_PRICE_STUDENT` — Stripe Price IDs.
+- `DATABASE_URL` — (optional) Neon Postgres connection string. Falls back to a local JSON store (`data/store.json`) when unset.
+
+### Run (dev)
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+## Persistence
 
-To learn more about Next.js, take a look at the following resources:
+By default CollabNote stores data in `data/store.json` with a serial lock (dev-friendly). Set `DATABASE_URL` to use Neon Postgres in production/multi-instance deployments; the schema is created automatically.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stripe Webhooks
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Configure a webhook endpoint pointing to `/api/stripe/webhook` and set `STRIPE_WEBHOOK_SECRET`. Handled events:
 
-## Deploy on Vercel
+- `checkout.session.completed` — persists the user's plan and Stripe customer/subscription IDs.
+- `customer.subscription.deleted` — reverts the user to the Starter plan.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+  app/
+    api/            # Route handlers (auth, notes, stripe, audit, sso)
+    pricing/        # Pricing page
+    dashboard/      # Dashboard
+    notes/[id]/    # Note editor
+  lib/
+    auth.ts        # Session + password hashing
+    db.ts          # DB dispatcher (JSON or Neon)
+    db.json.ts     # JSON file backend
+    db.neon.ts     # Neon Postgres backend
+    plans.ts       # Plan features & limits
+    plan-guard.ts  # Feature gating helper
+    stripe.ts      # Stripe client + PLANS
+    types.ts       # Shared types
+```
+
+## License
+
+MIT
